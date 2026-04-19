@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
+from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for, session
 import os
 import sys
 import datetime
@@ -24,6 +24,12 @@ def get_db_connection():
         database=config.DB_NAME,
         port=config.DB_PORT
     )
+
+@app.before_request
+def clear_admin_session():
+    # If navigating to any non-admin and non-static page, securely destroy the admin session
+    if not request.path.startswith('/admin') and not request.path.startswith('/static'):
+        session.pop('admin_logged_in', None)
 
 @app.route('/')
 def index():
@@ -87,8 +93,27 @@ def download_ticket(filename):
 def tracker():
     return render_template('tracker.html')
 
+@app.route('/admin/login', methods=['GET', 'POST'])
+def admin_login():
+    if request.method == 'POST':
+        password = request.form.get('password')
+        if password == config.ADMIN_PASSWORD:
+            session['admin_logged_in'] = True
+            return redirect(url_for('admin_dashboard'))
+        else:
+            return render_template('admin_login.html', error="Invalid Password")
+    return render_template('admin_login.html', error=None)
+
+@app.route('/admin/logout')
+def admin_logout():
+    session.pop('admin_logged_in', None)
+    return redirect(url_for('admin_login'))
+
 @app.route('/admin')
 def admin_dashboard():
+    if not session.get('admin_logged_in'):
+        return redirect(url_for('admin_login'))
+        
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=True)
     
@@ -126,6 +151,9 @@ def admin_dashboard():
 
 @app.route('/admin/passenger/<int:pid>/update', methods=['POST'])
 def update_passenger(pid):
+    if not session.get('admin_logged_in'):
+        return redirect(url_for('admin_login'))
+        
     name = request.form.get('passenger_name')
     email = request.form.get('email', '')
     phone = request.form.get('phone', '')
@@ -143,6 +171,9 @@ def update_passenger(pid):
 
 @app.route('/admin/passenger/<int:pid>/delete', methods=['POST'])
 def delete_passenger(pid):
+    if not session.get('admin_logged_in'):
+        return redirect(url_for('admin_login'))
+        
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("DELETE FROM passengers WHERE passenger_id = %s", (pid,))
@@ -153,6 +184,9 @@ def delete_passenger(pid):
 
 @app.route('/admin/booking/<int:bid>/delete', methods=['POST'])
 def delete_booking(bid):
+    if not session.get('admin_logged_in'):
+        return redirect(url_for('admin_login'))
+        
     pid = request.form.get('pid', '')
     conn = get_db_connection()
     cursor = conn.cursor()

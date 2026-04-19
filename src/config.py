@@ -19,3 +19,4 @@ DEBUG_MODE = os.environ.get("DEBUG_MODE", "True").lower() in ["true", "1", "yes"
 
 INGEST_ALL_ROUTES = os.environ.get("INGEST_ALL_ROUTES", "True").lower() in ["true", "1", "yes"]
 MAX_ROUTES_TO_INGEST = int(os.environ.get("MAX_ROUTES_TO_INGEST", 5000))
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")

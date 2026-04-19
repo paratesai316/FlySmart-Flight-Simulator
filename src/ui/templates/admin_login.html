@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+{% block head %}
+<style>
+    .login-container {
+        max-width: 400px;
+        margin: 4rem auto;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 2.5rem;
+        box-shadow: var(--shadow-md);
+        text-align: center;
+    }
+    
+    .login-container h2 {
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+    }
+    
+    .login-container p {
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-group {
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: inherit;
+        transition: all 0.2s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    
+    .btn-login {
+        width: 100%;
+        padding: 0.75rem;
+        font-size: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .error-msg {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+        padding: 0.75rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="login-container">
+        <i class="fa-solid fa-lock" style="font-size: 2.5rem; color: var(--accent); margin-bottom: 1rem;"></i>
+        <h2>Admin Portal</h2>
+        <p>Please enter your administrator password to access the database controls.</p>
+        
+        {% if error %}
+        <div class="error-msg">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+        </div>
+        {% endif %}
+        
+        <form method="POST" action="/admin/login">
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autofocus>
+            </div>
+            
+            <button type="submit" class="btn btn-login">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
