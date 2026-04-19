@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Intelligent Flight System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="navbar-brand"><i class="fa-solid fa-plane-departure"></i> FlySmart Simulator</a>
+        <div class="nav-links" style="display: flex; gap: 1rem;">
+            <a href="/" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Search Flights</a>
+            <a href="/tracker" class="nav-link"><i class="fa-solid fa-map-location-dot"></i> Tracker</a>
+            <a href="/admin" class="nav-link"><i class="fa-solid fa-user-shield"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 DBMS AP2 287,288</p>
+    </footer>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

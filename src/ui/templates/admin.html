@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="glass-panel animate-fade-in" style="max-width: 1200px; margin: 0 auto;">
+    <h1 style="text-align: center; margin-bottom: 2rem; color: var(--accent);">Admin Dashboard</h1>
+    
+    <!-- Registered Passengers Panel (Full Width) -->
+    <div style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1rem;"><i class="fa-solid fa-users"></i> Registered Passengers</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Select a passenger to view their booking history, or manage their records.</p>
+        
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--accent); text-align: left;">
+                        <th style="padding: 10px;">ID</th>
+                        <th style="padding: 10px;">Name</th>
+                        <th style="padding: 10px;">Email</th>
+                        <th style="padding: 10px;">Phone</th>
+                        <th style="padding: 10px;">Bookings</th>
+                        <th style="padding: 10px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in passengers %}
+                    <tr style="border-bottom: 1px solid var(--glass-border); transition: background 0.3s; {% if p.passenger_id|string == pid|string %}background: rgba(59, 130, 246, 0.1);{% endif %}">
+                        <td style="padding: 10px;">{{ p.passenger_id }}</td>
+                        <td style="padding: 10px;">{{ p.passenger_name }}</td>
+                        <td style="padding: 10px;">{{ p.email or 'N/A' }}</td>
+                        <td style="padding: 10px;">{{ p.phone or 'N/A' }}</td>
+                        <td style="padding: 10px;">{{ p.total_bookings }}</td>
+                        <td style="padding: 10px;">
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <a href="/admin?pid={{ p.passenger_id }}" class="btn btn-sm" style="font-size: 0.85rem;">View</a>
+                                <button class="btn btn-sm btn-edit" onclick="openEditModal({{ p.passenger_id }}, '{{ p.passenger_name }}', '{{ p.email or '' }}', '{{ p.phone or '' }}')" style="font-size: 0.85rem;">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
+                                <form method="POST" action="/admin/passenger/{{ p.passenger_id }}/delete" style="display:inline;" onsubmit="return confirm('Delete passenger {{ p.passenger_name }} and ALL their bookings? This cannot be undone.')">
+                                    <button type="submit" class="btn btn-sm btn-danger" style="font-size: 0.85rem;">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-secondary);">No passengers registered yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Passenger Bookings Panel (Full Width, Below) -->
+    {% if pid %}
+    <div style="background: rgba(59, 130, 246, 0.04); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--glass-border); margin-top: 1rem;">
+        <h2 style="margin-bottom: 1rem; color: var(--success);"><i class="fa-solid fa-ticket"></i> Passenger Bookings (ID {{ pid }})</h2>
+        
+        {% if bookings %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem;">
+                {% for b in bookings %}
+                <div class="flight-card animate-slide-up" style="animation-delay: {{ loop.index0 * 0.1 }}s; flex-direction: column; align-items: stretch;">
+                    <div class="flight-route" style="margin-bottom: 0.5rem;">
+                        <span class="airport-code">{{ b.source_iata }}</span>
+                        <i class="fa-solid fa-plane" style="color: var(--accent); margin: 0 10px;"></i>
+                        <span class="airport-code">{{ b.destination_iata }}</span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--glass-border);">
+                        <div>
+                            <small style="color: var(--text-secondary);">Date</small>
+                            <div><strong>{{ b.date }}</strong></div>
+                        </div>
+                        <div>
+                            <small style="color: var(--text-secondary);">Seat</small>
+                            <div><strong>{{ b.seat_number }}</strong></div>
+                        </div>
+                        <div>
+                            <small style="color: var(--text-secondary);">Price</small>
+                            <div><strong style="color: var(--success);">${{ b.price }}</strong></div>
+                        </div>
+                        <div>
+                            <small style="color: var(--text-secondary);">Booking ID</small>
+                            <div><strong>BN-{{ b.booking_id }}</strong></div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--glass-border); text-align: right;">
+                        <form method="POST" action="/admin/booking/{{ b.booking_id }}/delete" style="display:inline;" onsubmit="return confirm('Cancel booking BN-{{ b.booking_id }}? This cannot be undone.')">
+                            <input type="hidden" name="pid" value="{{ pid }}">
+                            <button type="submit" class="btn btn-sm btn-danger" style="font-size: 0.85rem;">
+                                <i class="fa-solid fa-xmark"></i> Cancel Booking
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: var(--text-secondary); text-align: center; margin-top: 2rem;">No bookings found for this passenger.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+</div>
+
+<!-- Edit Passenger Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-content glass-panel" style="max-width: 480px; width: 90%; position: relative;">
+        <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        <h2 style="margin-bottom: 1.5rem; color: var(--accent);"><i class="fa-solid fa-user-pen"></i> Edit Passenger</h2>
+        <form id="editForm" method="POST">
+            <div class="form-group">
+                <label class="form-label">Passenger Name</label>
+                <input type="text" name="passenger_name" id="editName" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" id="editEmail" class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" id="editPhone" class="form-control">
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn"><i class="fa-solid fa-check"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(pid, name, email, phone) {
+        document.getElementById('editForm').action = `/admin/passenger/${pid}/update`;
+        document.getElementById('editName').value = name;
+        document.getElementById('editEmail').value = email;
+        document.getElementById('editPhone').value = phone;
+        document.getElementById('editModal').classList.add('active');
+    }
+    function closeEditModal() {
+        document.getElementById('editModal').classList.remove('active');
+    }
+    // Close modal on overlay click
+    document.getElementById('editModal').addEventListener('click', function(e) {
+        if (e.target === this) closeEditModal();
+    });
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeEditModal();
+    });
+</script>
+
+{% endblock %}

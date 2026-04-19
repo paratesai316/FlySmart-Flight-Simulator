@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="glass-panel animate-fade-in" style="max-width: 600px; margin: 4rem auto; text-align: center;">
+    <div style="margin-bottom: 2rem;">
+        <i class="fa-solid fa-circle-check" style="font-size: 5rem; color: var(--success);"></i>
+    </div>
+    
+    <h2 style="font-size: 2rem; margin-bottom: 1rem;">Booking Confirmed!</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 1.1rem;">
+        Your flight has been successfully booked. Your total cost is <strong>${{ result.price }}</strong>.
+    </p>
+    
+    <div style="background: rgba(15, 23, 42, 0.4); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+        <p style="margin-bottom: 0.5rem;"><strong>Booking ID:</strong> {{ result.booking_id }}</p>
+        <p>A boarding pass has been generated on the server.</p>
+    </div>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="/download/{{ ticket_file }}" class="btn"><i class="fa-solid fa-download"></i> Download Ticket (.txt)</a>
+        <a href="/" class="btn btn-secondary">Return Home</a>
+    </div>
+</div>
+
+{% endblock %}

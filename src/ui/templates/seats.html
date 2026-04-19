@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="glass-panel animate-fade-in" style="max-width: 600px; margin: 0 auto;">
+    <h2 style="text-align: center; margin-bottom: 1.5rem;">Select your seat</h2>
+    <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">
+        Aircraft Layout: <strong>{{ seat_data.layout }}</strong>
+    </p>
+
+    <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 20px; height: 20px; background: var(--bg-secondary); border: 1px solid var(--glass-border); border-radius: 4px;"></div>
+            <span>Available</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 20px; height: 20px; background: var(--error); border: 1px solid var(--error); border-radius: 4px; opacity: 0.5;"></div>
+            <span>Booked</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 20px; height: 20px; background: var(--success); border: 1px solid var(--success); border-radius: 4px;"></div>
+            <span>Selected</span>
+        </div>
+    </div>
+
+    <div class="seat-grid" style="overflow-x: auto; padding: 1rem 0;">
+        {% set layout_parts = seat_data.layout.split('x') %}
+        {% set ns = namespace(seats_per_row=0, aisle_after=[]) %}
+        {% for part in layout_parts %}
+            {% set ns.seats_per_row = ns.seats_per_row + part|int %}
+            {% if not loop.last %}
+                {% set ns.aisle_after = ns.aisle_after + [ns.seats_per_row] %}
+            {% endif %}
+        {% endfor %}
+
+        <div id="seatContainer" style="display: flex; flex-direction: column; align-items: center; min-width: max-content; margin: 0 auto;">
+            {% for row in seat_data.all_seats | batch(ns.seats_per_row) %}
+                <div class="seat-row" style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    {% for seat in row %}
+                        {% set is_booked = seat in seat_data.booked_seats %}
+                        <div class="seat {% if is_booked %}booked{% endif %}" 
+                             data-seat="{{ seat }}"
+                             onclick="selectSeat('{{ seat }}', {{ 'true' if is_booked else 'false' }})"
+                             title="{{ seat }}">
+                            {{ seat }}
+                        </div>
+                        
+                        {% if loop.index in ns.aisle_after %}
+                            <div class="aisle" style="width: 30px;"></div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <form id="bookingForm" action="/book" method="POST" style="margin-top: 3rem;">
+        <input type="hidden" name="flight_id" value="{{ flight_id }}">
+        <input type="hidden" name="flight2_id" value="{{ f2 }}">
+        <input type="hidden" name="seat_number" id="selectedSeatInput" required>
+        
+        <div class="form-group">
+            <label class="form-label">Passenger Name</label>
+            <input type="text" name="passenger_name" class="form-control" placeholder="Enter full name" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="john.doe@example.com" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" name="phone" class="form-control" placeholder="+1 234 567 8900" required>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;" id="submitBtn" disabled>
+            Confirm Booking
+        </button>
+    </form>
+
+</div>
+
+<script>
+    let currentSeat = null;
+    
+    function selectSeat(seatNum, isBooked) {
+        if(isBooked) return;
+        
+        document.querySelectorAll('.seat').forEach(el => el.classList.remove('selected'));
+        
+        const el = document.querySelector(`.seat[data-seat='${seatNum}']`);
+        if(el) {
+            el.classList.add('selected');
+        }
+        
+        currentSeat = seatNum;
+        document.getElementById('selectedSeatInput').value = seatNum;
+        document.getElementById('submitBtn').disabled = false;
+    }
+</script>
+
+{% endblock %}

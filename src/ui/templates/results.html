@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div>
+    <h2 style="margin-bottom: 1rem;">Flight Results</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div style="color: var(--text-secondary);">
+            {% if search_params.source %}
+            Showing flights from <strong>{{ search_params.source }}</strong> to <strong>{{ search_params.dest }}</strong> on <strong>{{ search_params.date }}</strong>.
+            Sorted by <strong>{{ search_params.sort_by }}</strong>.
+            {% endif %}
+        </div>
+        {% if search_params.source %}
+        <a href="/tracker?source={{ search_params.source }}&dest={{ search_params.dest }}&date={{ search_params.date }}" class="btn btn-secondary">
+            <i class="fa-solid fa-map-location-dot"></i> Visualize Route
+        </a>
+        {% endif %}
+    </div>
+
+    {% if flights %}
+        {% for flight in flights %}
+            <div class="flight-card animate-fade-in" style="animation-delay: {{ loop.index * 0.1 }}s;">
+                <div class="flight-info">
+                    <h3>{{ flight.stops }} Flight</h3>
+                    <div style="font-size: 1.1rem; color: var(--text-secondary);">
+                        {{ flight.src_city }} ({{ flight.src }}) <i class="fa-solid fa-arrow-right mx-2"></i> {{ flight.dst_city }} ({{ flight.dst }})
+                    </div>
+                    <div class="flight-timeline">
+                        <div>
+                            <strong><i class="fa-regular fa-clock"></i> Departs:</strong> {{ flight.dep1 }}
+                        </div>
+                        <div style="padding: 0 1rem; border-left: 1px solid var(--glass-border); border-right: 1px solid var(--glass-border);">
+                            <strong>Distance:</strong> {{ flight.total_distance|round(1) }} km
+                        </div>
+                        {% if flight.stops == '1-Stop' %}
+                            <div style="color: var(--accent); padding: 0 1rem; border-right: 1px solid var(--glass-border);">
+                                <strong><i class="fa-solid fa-shuffle"></i> Layover ({{ flight.layover_duration }}):</strong> {{ flight.layover_city }} ({{ flight.layover_iata }})
+                            </div>
+                            <div>
+                                <strong><i class="fa-solid fa-plane-arrival"></i> Arrives final:</strong> {{ flight.arr2 }}
+                            </div>
+                        {% else %}
+                            <div>
+                                <strong><i class="fa-solid fa-plane-arrival"></i> Arrives:</strong> {{ flight.arr1 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center;">
+                    <div class="flight-price">${{ flight.total_price }}</div>
+                    <a href="/seats/{{ flight.flight1_id }}?f2={{ flight.flight2_id }}" class="btn" style="margin-top: 1rem;">Select Seat <i class="fa-solid fa-chevron-right"></i></a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        {% if search_params.source %}
+            <div class="glass-panel animate-fade-in" style="text-align: center; padding: 4rem;">
+                <i class="fa-solid fa-plane-slash" style="font-size: 4rem; color: var(--text-secondary); margin-bottom: 1rem;"></i>
+                <h3>No Flights Found</h3>
+                <p style="color: var(--text-secondary); margin-top: 1rem;">We couldn't find any direct or 1-stop flights matching your criteria.</p>
+                <a href="/" class="btn" style="margin-top: 2rem;">Try New Search</a>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% endblock %}

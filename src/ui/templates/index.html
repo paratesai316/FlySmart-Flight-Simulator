@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="glass-panel animate-fade-in" style="max-width: 800px; margin: 2rem auto;">
+    <h2 style="font-size: 2.2rem; margin-bottom: 1.5rem; text-align: center;">Where to next?</h2>
+    
+    <form action="/search" method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-plane-departure"></i> Source</label>
+                <select name="source" class="form-control" required>
+                    <option value="" disabled selected>Select Origin</option>
+                    {% for apt in airports %}
+                        <option value="{{ apt.iata_code }}">{{ apt.display }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-plane-arrival"></i> Destination</label>
+                <select name="dest" class="form-control" required>
+                    <option value="" disabled selected>Select Destination</option>
+                    {% for apt in airports %}
+                        <option value="{{ apt.iata_code }}">{{ apt.display }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label class="form-label"><i class="fa-regular fa-calendar"></i> Date</label>
+                <input type="date" name="date" class="form-control" value="{{ today }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-filter"></i> Sort By</label>
+                <select name="sort_by" class="form-control">
+                    <option value="cost">Minimum Cost</option>
+                    <option value="time">Shortest Time</option>
+                    <option value="distance">Least Distance</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-clock"></i> Time</label>
+                <select name="time_filter" class="form-control">
+                    <option value="any">Any Time</option>
+                    <option value="morning">Morning (06:00 - 12:00)</option>
+                    <option value="afternoon">Afternoon (12:00 - 18:00)</option>
+                    <option value="evening">Evening (18:00 - 00:00)</option>
+                    <option value="night">Night (00:00 - 06:00)</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <button type="submit" class="btn" style="width: 100%; padding: 1.2rem; font-size: 1.2rem;">
+                <i class="fa-solid fa-magnifying-glass"></i> Search Flights
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="animate-fade-in" style="margin-top: 4rem; text-align: center; animation-delay: 0.2s;">
+    <h3 style="color: var(--text-secondary); margin-bottom: 2rem;">Why FlySmart Simulator?</h3>
+    <div style="display: flex; gap: 2rem; justify-content: center;">
+        <div class="glass-panel" style="padding: 1.5rem; width: 30%;">
+            <i class="fa-solid fa-bolt" style="font-size: 2rem; color: var(--accent); margin-bottom: 1rem;"></i>
+            <h4>Smart SQL Routing</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">Multi-hop flights computed offline instantly using strict MySQL Joins.</p>
+        </div>
+        <div class="glass-panel" style="padding: 1.5rem; width: 30%;">
+            <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; color: var(--accent); margin-bottom: 1rem;"></i>
+            <h4>Live Simulated Tracker</h4>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">Watch planes fly to their destination in real-time on our offline map.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
